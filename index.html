@@ -1,0 +1,1899 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Suivi Grand Oral — Cohorte Terminale (140 Élèves • Toutes Spécialités)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome pour les icônes -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts : Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
+        }
+
+        /* Barres de défilement fines */
+        ::-webkit-scrollbar {
+            width: 7px;
+            height: 7px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* Mode Impression Épuré */
+        @media print {
+            body {
+                background-color: white !important;
+                font-size: 10px;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-only {
+                display: block !important;
+            }
+            .shadow-sm, .shadow-md, .shadow-lg {
+                box-shadow: none !important;
+            }
+            table {
+                width: 100% !important;
+                border-collapse: collapse;
+            }
+            th, td {
+                padding: 5px 6px !important;
+                border: 1px solid #cbd5e1 !important;
+            }
+            tr {
+                break-inside: avoid;
+            }
+            .max-w-\[1440px\] {
+                max-width: 100% !important;
+                padding: 0 !important;
+            }
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+    <!-- EN-TÊTE PRINCIPAL -->
+    <header class="bg-slate-900 text-white shadow-md sticky top-0 z-30 no-print">
+        <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+                
+                <!-- Logo & Titre -->
+                <div class="flex items-center space-x-3">
+                    <div class="bg-gradient-to-br from-indigo-500 to-blue-600 p-2.5 rounded-xl shadow-inner flex items-center justify-center">
+                        <i class="fa-solid fa-graduation-cap text-xl text-white"></i>
+                    </div>
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h1 class="text-base sm:text-lg font-bold tracking-tight">Pilotage Grand Oral — Cohorte Terminale</h1>
+                            <span class="text-[11px] font-semibold bg-indigo-500/30 text-indigo-200 border border-indigo-400/30 px-2.5 py-0.5 rounded-full">140 Élèves • Toutes Spécialités</span>
+                        </div>
+                        <p class="text-xs text-slate-400">Coordination pédagogique interdisciplinaire (Tle 1 à Tle 5)</p>
+                    </div>
+                </div>
+
+                <!-- Barre d'outils globale -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="openStudentModal()" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-lg shadow-sm transition flex items-center gap-2">
+                        <i class="fa-solid fa-user-plus"></i>
+                        <span>Ajouter un élève</span>
+                    </button>
+
+                    <div class="h-6 w-px bg-slate-700 mx-0.5 hidden sm:block"></div>
+
+                    <!-- Menu Export CSV (Tout ou Filtré) -->
+                    <div class="relative inline-block">
+                        <button onclick="exportCSV(false)" title="Exporter toute la cohorte en CSV (Excel)" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-medium px-3 py-2 rounded-lg transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-file-excel text-emerald-400"></i>
+                            <span>CSV Tout</span>
+                        </button>
+                    </div>
+
+                    <button onclick="exportCSV(true)" title="Exporter uniquement la sélection filtrée en CSV" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-medium px-3 py-2 rounded-lg transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-filter-circle-dollar text-emerald-300"></i>
+                        <span class="hidden sm:inline">CSV Sélection</span>
+                    </button>
+
+                    <button onclick="exportJSON()" title="Télécharger une sauvegarde complète JSON" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-medium px-3 py-2 rounded-lg transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-download text-cyan-400"></i>
+                        <span class="hidden md:inline">Sauvegarder</span>
+                    </button>
+
+                    <label title="Restaurer depuis un fichier JSON" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-medium px-3 py-2 rounded-lg transition flex items-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-upload text-amber-400"></i>
+                        <span class="hidden md:inline">Restaurer</span>
+                        <input type="file" id="importJsonInput" accept=".json" class="hidden" onchange="importJSON(event)">
+                    </label>
+
+                    <button onclick="window.print()" title="Imprimer la liste affichée" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-medium px-3 py-2 rounded-lg transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-print text-slate-300"></i>
+                    </button>
+
+                    <button onclick="confirmResetDemo()" title="Régénérer les 140 élèves de démonstration" class="bg-slate-800 hover:bg-rose-950/70 text-slate-400 hover:text-rose-300 border border-slate-700 hover:border-rose-800 text-xs font-medium px-2.5 py-2 rounded-lg transition">
+                        <i class="fa-solid fa-rotate-left"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- EN-TÊTE SPÉCIAL IMPRESSION -->
+    <div class="hidden print-only mb-4 border-b border-slate-300 pb-2">
+        <h1 class="text-lg font-bold text-slate-900">Suivi du Grand Oral — Cohorte Terminale Générale</h1>
+        <p class="text-xs text-slate-600" id="printSummary"></p>
+    </div>
+
+    <!-- CONTENEUR PRINCIPAL -->
+    <main class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-5">
+
+        <!-- 1. CARTES KPI SYNTHÉTIQUES -->
+        <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5 no-print">
+            <!-- KPI 1 : Effectif & Progression globale -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
+                <div class="flex items-center justify-between text-slate-400 mb-1">
+                    <span class="text-[11px] font-bold uppercase tracking-wider">Cohorte Totale</span>
+                    <i class="fa-solid fa-users text-indigo-500"></i>
+                </div>
+                <div class="flex items-baseline gap-2">
+                    <span id="kpiTotal" class="text-2xl font-extrabold text-slate-900">140</span>
+                    <span class="text-xs text-slate-500">élèves (5 classes)</span>
+                </div>
+                <div class="mt-2.5 flex items-center justify-between text-[11px]">
+                    <span class="text-slate-500">Avancement global</span>
+                    <span id="kpiGlobalPct" class="font-bold text-indigo-600">0%</span>
+                </div>
+                <div class="w-full bg-slate-100 rounded-full h-1.5 mt-1 overflow-hidden">
+                    <div id="kpiGlobalBar" class="bg-indigo-600 h-1.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- KPI 2 : Problématiques Q1 & Q2 validées -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
+                <div class="flex items-center justify-between text-slate-400 mb-1">
+                    <span class="text-[11px] font-bold uppercase tracking-wider">Sujets Validés</span>
+                    <i class="fa-solid fa-check-double text-emerald-500"></i>
+                </div>
+                <div class="flex items-baseline gap-2">
+                    <span id="kpiBothValid" class="text-2xl font-extrabold text-emerald-600">0</span>
+                    <span id="kpiBothValidPct" class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded">0%</span>
+                </div>
+                <p class="text-[11px] text-slate-500 mt-2">
+                    Q1 : <strong id="kpiQ1Valid" class="text-slate-700">0</strong> • Q2 : <strong id="kpiQ2Valid" class="text-slate-700">0</strong> validées
+                </p>
+            </div>
+
+            <!-- KPI 3 : Plans & Supports prêts -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
+                <div class="flex items-center justify-between text-slate-400 mb-1">
+                    <span class="text-[11px] font-bold uppercase tracking-wider">Plans & Supports</span>
+                    <i class="fa-solid fa-file-lines text-amber-500"></i>
+                </div>
+                <div class="flex items-baseline gap-2">
+                    <span id="kpiSupportReady" class="text-2xl font-extrabold text-slate-900">0</span>
+                    <span id="kpiSupportReadyPct" class="text-xs font-semibold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded">0%</span>
+                </div>
+                <p class="text-[11px] text-slate-500 mt-2">
+                    Supports papier / plans finalisés
+                </p>
+            </div>
+
+            <!-- KPI 4 : Oraux blancs évalués -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
+                <div class="flex items-center justify-between text-slate-400 mb-1">
+                    <span class="text-[11px] font-bold uppercase tracking-wider">Oraux Blancs</span>
+                    <i class="fa-solid fa-microphone-lines text-purple-500"></i>
+                </div>
+                <div class="flex items-baseline gap-2">
+                    <span id="kpiOralDone" class="text-2xl font-extrabold text-purple-600">0</span>
+                    <span id="kpiOralDonePct" class="text-xs font-semibold text-purple-700 bg-purple-50 px-1.5 py-0.5 rounded">0%</span>
+                </div>
+                <p class="text-[11px] text-slate-500 mt-2">
+                    Alertes retard : <strong id="kpiAlerts" class="text-rose-600">0</strong> élève(s)
+                </p>
+            </div>
+
+            <!-- KPI 5 : Moyenne générale Oral Blanc -->
+            <div class="col-span-2 sm:col-span-1 bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
+                <div class="flex items-center justify-between text-slate-400 mb-1">
+                    <span class="text-[11px] font-bold uppercase tracking-wider">Moyenne Blanc</span>
+                    <i class="fa-solid fa-award text-cyan-500"></i>
+                </div>
+                <div class="flex items-baseline gap-1.5">
+                    <span id="kpiAvgGrade" class="text-2xl font-extrabold text-cyan-600">-</span>
+                    <span class="text-xs font-semibold text-slate-400">/ 20</span>
+                </div>
+                <p id="kpiGradedCount" class="text-[11px] text-slate-500 mt-2">
+                    Sur 0 élève évalué
+                </p>
+            </div>
+        </section>
+
+        <!-- 2. ANALYTIQUE PAR SPÉCIALITÉ ET PAR CLASSE (REPLIABLE) -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden no-print">
+            <div class="px-5 py-3 bg-slate-50/70 border-b border-slate-100 flex items-center justify-between cursor-pointer select-none" onclick="toggleAnalyticsPanel()">
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-chart-simple text-indigo-600"></i>
+                    <h2 class="text-xs font-bold uppercase tracking-wider text-slate-700">Pilotage par Spécialité & par Classe</h2>
+                    <span class="text-[11px] text-slate-400 hidden sm:inline">(Cliquez sur une spécialité pour filtrer directement le tableau)</span>
+                </div>
+                <button type="button" class="text-slate-400 hover:text-slate-700 text-xs flex items-center gap-1 font-medium">
+                    <span id="analyticsToggleText">Masquer</span>
+                    <i id="analyticsToggleIcon" class="fa-solid fa-chevron-up transition-transform"></i>
+                </button>
+            </div>
+
+            <div id="analyticsBody" class="p-5 grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Répartition & Avancement par Spécialité (8 colonnes) -->
+                <div class="lg:col-span-8">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-semibold text-slate-600">Avancement par enseignement de spécialité (Questions rattachées & taux de validation)</span>
+                    </div>
+                    <div id="specialtyBreakdownGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
+                        <!-- Généré dynamiquement -->
+                    </div>
+                </div>
+
+                <!-- Répartition par Classe Tle 1 à Tle 5 (4 colonnes) -->
+                <div class="lg:col-span-4 lg:border-l lg:border-slate-100 lg:pl-6 flex flex-col justify-between">
+                    <div>
+                        <span class="text-xs font-semibold text-slate-600 block mb-3">Avancement par classe</span>
+                        <div id="classBreakdownList" class="space-y-3">
+                            <!-- Généré dynamiquement -->
+                        </div>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-100 text-[11px] text-slate-400 flex items-center justify-between">
+                        <span><i class="fa-solid fa-circle-info mr-1 text-indigo-400"></i>Sauvegarde navigateur active</span>
+                        <button onclick="resetAllFilters()" class="text-indigo-600 hover:underline font-medium">Tout afficher</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. BARRE DE FILTRES, RECHERCHE ET PAGINATION -->
+        <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 no-print space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-center">
+                
+                <!-- Recherche instantanée -->
+                <div class="lg:col-span-4 relative">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                    <input type="text" id="searchInput" oninput="handleFilterChange()" placeholder="Nom, prénom, mot-clé dans Q1/Q2, orientation..." 
+                        class="w-full pl-10 pr-8 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition">
+                    <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+                        <i class="fa-solid fa-circle-xmark text-sm"></i>
+                    </button>
+                </div>
+
+                <!-- Filtre Spécialité (Spé 1 OU Spé 2) -->
+                <div class="lg:col-span-3">
+                    <select id="filterSpecialty" onchange="handleFilterChange()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-700 font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+                        <option value="ALL">Toutes les spécialités (Spé 1 ou 2)</option>
+                        <!-- Options générées dynamiquement -->
+                    </select>
+                </div>
+
+                <!-- Filtre Classe -->
+                <div class="lg:col-span-2">
+                    <select id="filterClass" onchange="handleFilterChange()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+                        <option value="ALL">Toutes classes</option>
+                        <option value="Tle 1">Terminale 1</option>
+                        <option value="Tle 2">Terminale 2</option>
+                        <option value="Tle 3">Terminale 3</option>
+                        <option value="Tle 4">Terminale 4</option>
+                        <option value="Tle 5">Terminale 5</option>
+                    </select>
+                </div>
+
+                <!-- Filtre Statut d'avancement -->
+                <div class="lg:col-span-3">
+                    <select id="filterStatus" onchange="handleFilterChange()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+                        <option value="ALL">Tous les statuts d'avancement</option>
+                        <option value="ALERT">⚠️ En retard / Alertes (Q1 ou Q2 manquante)</option>
+                        <option value="TO_VALIDATE">⏳ Problématiques à valider / affiner</option>
+                        <option value="READY_ORAL">✅ Prêts pour l'oral (Sujets + Support)</option>
+                        <option value="ORAL_DONE">🎙️ Oral blanc évalué</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <!-- Barre secondaire : Compteur, Tri, Taille de page -->
+            <div class="flex flex-wrap items-center justify-between pt-2.5 border-t border-slate-100 text-xs text-slate-500 gap-3">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="bg-slate-100 text-slate-700 px-2.5 py-1 rounded-lg font-medium">
+                        <strong id="filteredTotalCount" class="text-indigo-600">140</strong> élève(s) trouvé(s)
+                    </span>
+                    <button id="resetFiltersBtn" onclick="resetAllFilters()" class="hidden text-rose-600 hover:text-rose-800 font-semibold flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-rose-50 transition">
+                        <i class="fa-solid fa-xmark"></i> Effacer les filtres
+                    </button>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-4">
+                    <!-- Tri -->
+                    <div class="flex items-center gap-1.5">
+                        <span class="text-slate-400">Tri :</span>
+                        <select id="sortOrder" onchange="handleFilterChange()" class="bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 font-medium text-slate-700 focus:outline-none">
+                            <option value="NAME_ASC">Nom (A → Z)</option>
+                            <option value="CLASS_ASC">Classe (Tle 1 → 5)</option>
+                            <option value="PROGRESS_DESC">Plus avancé d'abord</option>
+                            <option value="PROGRESS_ASC">En retard d'abord</option>
+                            <option value="GRADE_DESC">Note Oral (Décroissante)</option>
+                        </select>
+                    </div>
+
+                    <!-- Pagination : Éléments par page -->
+                    <div class="flex items-center gap-1.5">
+                        <span class="text-slate-400">Afficher :</span>
+                        <select id="pageSizeSelect" onchange="handlePageSizeChange()" class="bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 font-medium text-slate-700 focus:outline-none">
+                            <option value="25" selected>25 / page</option>
+                            <option value="50">50 / page</option>
+                            <option value="140">Tout (140)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. TABLEAU INTERACTIF DES 140 ÉLÈVES -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                            <th class="py-3 px-4 w-52">Élève & Classe</th>
+                            <th class="py-3 px-3 w-44">Doublette Spécialités</th>
+                            <th class="py-3 px-4 min-w-[250px]">Question 1</th>
+                            <th class="py-3 px-4 min-w-[250px]">Question 2</th>
+                            <th class="py-3 px-3 w-44 text-center">Étapes Clés</th>
+                            <th class="py-3 px-3 w-36 text-center">Chrono & Note</th>
+                            <th class="py-3 px-3 w-20 text-right no-print">Fiche</th>
+                        </tr>
+                    </thead>
+                    <tbody id="studentsTableBody" class="divide-y divide-slate-100 text-sm">
+                        <!-- Lignes générées dynamiquement -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- État vide si aucun résultat -->
+            <div id="emptyState" class="hidden py-14 px-4 text-center">
+                <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-slate-100 text-slate-400 mb-3">
+                    <i class="fa-solid fa-magnifying-glass text-lg"></i>
+                </div>
+                <h3 class="text-sm font-bold text-slate-800">Aucun élève trouvé</h3>
+                <p class="text-xs text-slate-500 mt-1">Aucun dossier ne correspond aux critères sélectionnés.</p>
+                <button onclick="resetAllFilters()" class="mt-4 px-4 py-2 bg-indigo-600 text-white hover:bg-indigo-700 rounded-xl text-xs font-semibold transition">
+                    Réinitialiser tous les filtres
+                </button>
+            </div>
+
+            <!-- Barre de Pagination Pied de Tableau -->
+            <div id="paginationFooter" class="px-4 py-3 bg-slate-50/80 border-t border-slate-200/80 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-600 no-print">
+                <div id="paginationInfo">
+                    Affichage de <strong>1</strong> à <strong>25</strong> sur <strong>140</strong> élèves
+                </div>
+                <div id="paginationControls" class="flex items-center gap-1.5">
+                    <!-- Boutons de pages générés dynamiquement -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 5. MODALE D'ÉDITION COMPLÈTE D'UN ÉLÈVE -->
+    <div id="studentModal" class="fixed inset-0 z-50 hidden overflow-y-auto no-print" role="dialog" aria-modal="true">
+        <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity" onclick="closeStudentModal()"></div>
+
+        <div class="flex min-h-full items-center justify-center p-4 sm:p-6">
+            <div class="relative w-full max-w-4xl bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
+                
+                <!-- En-tête Modale -->
+                <div class="bg-slate-900 px-6 py-4 flex items-center justify-between text-white">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center">
+                            <i class="fa-solid fa-user-pen text-white"></i>
+                        </div>
+                        <div>
+                            <h3 id="modalTitle" class="text-base font-bold">Fiche individuelle Grand Oral</h3>
+                            <p class="text-xs text-slate-400">Suivi des deux questions, validation pédagogique et évaluation</p>
+                        </div>
+                    </div>
+                    <button onclick="closeStudentModal()" class="text-slate-400 hover:text-white p-1.5 rounded-lg transition">
+                        <i class="fa-solid fa-xmark text-lg"></i>
+                    </button>
+                </div>
+
+                <!-- Formulaire -->
+                <form id="studentForm" onsubmit="saveStudentForm(event)" class="p-6 max-h-[84vh] overflow-y-auto space-y-5">
+                    <input type="hidden" id="editStudentId">
+
+                    <!-- Bloc 1 : Identité & Doublette -->
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/80 space-y-3">
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-800 flex items-center gap-2">
+                            <i class="fa-solid fa-id-badge text-indigo-600"></i> Identité, Classe & Doublette de Spécialités
+                        </h4>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Nom *</label>
+                                <input type="text" id="formLastName" required class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm uppercase focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Prénom *</label>
+                                <input type="text" id="formFirstName" required class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Classe</label>
+                                <select id="formClass" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+                                    <option value="Tle 1">Tle 1</option>
+                                    <option value="Tle 2">Tle 2</option>
+                                    <option value="Tle 3">Tle 3</option>
+                                    <option value="Tle 4">Tle 4</option>
+                                    <option value="Tle 5">Tle 5</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Spécialité 1</label>
+                                <select id="formSpe1" onchange="syncQuestionSpeOptions()" class="w-full px-2.5 py-2 bg-white border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"></select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Spécialité 2</label>
+                                <select id="formSpe2" onchange="syncQuestionSpeOptions()" class="w-full px-2.5 py-2 bg-white border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"></select>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Projet d'orientation (Parcoursup — 3ème temps de l'épreuve)</label>
+                            <input type="text" id="formOrientation" placeholder="Ex: CPGE MPSI, PASS/LAS, Sciences Po, Licence Droit-Éco, École d'ingénieur, BUT..." class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+                        </div>
+                    </div>
+
+                    <!-- Bloc 2 : Les deux Questions de Grand Oral -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                        
+                        <!-- Question 1 -->
+                        <div class="bg-indigo-50/40 p-4 rounded-xl border border-indigo-200/80 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <h4 class="text-xs font-bold uppercase tracking-wider text-indigo-950 flex items-center gap-2">
+                                    <span class="w-5 h-5 rounded-full bg-indigo-600 text-white text-[11px] flex items-center justify-center">1</span>
+                                    Question 1
+                                </h4>
+                                <select id="formQ1Status" class="px-2.5 py-1 bg-white border border-indigo-200 rounded-lg text-xs font-semibold text-slate-700 focus:outline-none">
+                                    <option value="MISSING">❌ Non renseignée</option>
+                                    <option value="DRAFT">⏳ En cours / À affiner</option>
+                                    <option value="VALIDATED">✅ Validée</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Spécialité support de la Question 1</label>
+                                <select id="formQ1Spe" class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-medium focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"></select>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Intitulé de la problématique</label>
+                                <textarea id="formQ1Title" rows="3" placeholder="Rédiger la problématique sous forme de question..." class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"></textarea>
+                            </div>
+                        </div>
+
+                        <!-- Question 2 -->
+                        <div class="bg-cyan-50/40 p-4 rounded-xl border border-cyan-200/80 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <h4 class="text-xs font-bold uppercase tracking-wider text-cyan-950 flex items-center gap-2">
+                                    <span class="w-5 h-5 rounded-full bg-cyan-600 text-white text-[11px] flex items-center justify-center">2</span>
+                                    Question 2
+                                </h4>
+                                <select id="formQ2Status" class="px-2.5 py-1 bg-white border border-cyan-200 rounded-lg text-xs font-semibold text-slate-700 focus:outline-none">
+                                    <option value="MISSING">❌ Non renseignée</option>
+                                    <option value="DRAFT">⏳ En cours / À affiner</option>
+                                    <option value="VALIDATED">✅ Validée</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Spécialité support (ou Transversale)</label>
+                                <select id="formQ2Spe" class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-medium focus:ring-2 focus:ring-cyan-500/20 focus:border-cyan-500"></select>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Intitulé de la problématique</label>
+                                <textarea id="formQ2Title" rows="3" placeholder="Rédiger la seconde problématique..." class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-cyan-500/20 focus:border-cyan-500"></textarea>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- Bloc 3 : Étapes clés, Chronométrage & Évaluation -->
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/80 space-y-4">
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-800 flex items-center gap-2">
+                            <i class="fa-solid fa-stopwatch text-emerald-600"></i> Validation des étapes & Oral Blanc
+                        </h4>
+
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                            <label class="flex items-center gap-2.5 p-2.5 bg-white border border-slate-200 rounded-xl cursor-pointer hover:border-emerald-400 transition">
+                                <input type="checkbox" id="formCheckQ1" class="w-4 h-4 text-emerald-600 rounded focus:ring-emerald-500">
+                                <span class="text-xs font-semibold text-slate-700">Q1 Validée</span>
+                            </label>
+                            <label class="flex items-center gap-2.5 p-2.5 bg-white border border-slate-200 rounded-xl cursor-pointer hover:border-emerald-400 transition">
+                                <input type="checkbox" id="formCheckQ2" class="w-4 h-4 text-emerald-600 rounded focus:ring-emerald-500">
+                                <span class="text-xs font-semibold text-slate-700">Q2 Validée</span>
+                            </label>
+                            <label class="flex items-center gap-2.5 p-2.5 bg-white border border-slate-200 rounded-xl cursor-pointer hover:border-indigo-400 transition">
+                                <input type="checkbox" id="formCheckSupport" class="w-4 h-4 text-indigo-600 rounded focus:ring-indigo-500">
+                                <span class="text-xs font-semibold text-slate-700">Supports / Plans</span>
+                            </label>
+                            <label class="flex items-center gap-2.5 p-2.5 bg-white border border-slate-200 rounded-xl cursor-pointer hover:border-purple-400 transition">
+                                <input type="checkbox" id="formCheckOral" class="w-4 h-4 text-purple-600 rounded focus:ring-purple-500">
+                                <span class="text-xs font-semibold text-slate-700">Oral Blanc passé</span>
+                            </label>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Temps d'exposé chronométré (Cible : 10m00)</label>
+                                <input type="text" id="formDuration" placeholder="Ex: 09m45" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Note Oral Blanc (/20)</label>
+                                <input type="number" id="formGrade" min="0" max="20" step="0.5" placeholder="Ex: 15.5" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Observations pédagogiques des enseignants</label>
+                            <textarea id="formComments" rows="2" placeholder="Qualité de l'argumentation, rigueur disciplinaire, gestion du temps, posture orale, usage du support..." class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Boutons Pied de Modale -->
+                    <div class="flex items-center justify-end gap-3 pt-2 border-t border-slate-200">
+                        <button type="button" onclick="closeStudentModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm font-medium transition">
+                            Annuler
+                        </button>
+                        <button type="submit" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-semibold shadow-sm transition flex items-center gap-2">
+                            <i class="fa-solid fa-check"></i>
+                            <span>Enregistrer les modifications</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- 6. MODALE DE CONFIRMATION (Sans alert/confirm natifs) -->
+    <div id="confirmModal" class="fixed inset-0 z-50 hidden overflow-y-auto no-print">
+        <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm" onclick="closeConfirmModal()"></div>
+        <div class="flex min-h-full items-center justify-center p-4">
+            <div class="relative bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200">
+                <div class="flex items-center gap-3 mb-3">
+                    <div class="w-10 h-10 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                    </div>
+                    <h3 id="confirmTitle" class="text-base font-bold text-slate-900">Confirmation</h3>
+                </div>
+                <p id="confirmMessage" class="text-sm text-slate-600 mb-6"></p>
+                <div class="flex justify-end gap-2">
+                    <button onclick="closeConfirmModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm font-medium transition">
+                        Annuler
+                    </button>
+                    <button id="confirmActionBtn" class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-sm font-semibold transition">
+                        Confirmer
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST DE NOTIFICATION -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none no-print">
+        <div class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg border border-slate-700 flex items-center gap-3 text-sm">
+            <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-400"></i>
+            <span id="toastMsg">Opération effectuée</span>
+        </div>
+    </div>
+
+    <!-- SCRIPT APPLICATIF -->
+    <script>
+        // =========================================================================
+        // 1. RÉFÉRENTIEL COMPLET DES SPÉCIALITÉS DU LYCÉE GÉNÉRAL
+        // =========================================================================
+        const STORAGE_KEY = 'grand_oral_cohorte_140_all_spe_v1';
+
+        const SPECIALTIES = {
+            MATHS: {
+                code: 'MATHS',
+                name: 'Mathématiques',
+                short: 'Maths',
+                badge: 'bg-blue-50 text-blue-700 border-blue-200',
+                bar: 'bg-blue-600'
+            },
+            PC: {
+                code: 'PC',
+                name: 'Physique-Chimie',
+                short: 'Phys-Chimie',
+                badge: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+                bar: 'bg-indigo-600'
+            },
+            SVT: {
+                code: 'SVT',
+                name: 'SVT',
+                short: 'SVT',
+                badge: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                bar: 'bg-emerald-600'
+            },
+            NSI: {
+                code: 'NSI',
+                name: 'NSI',
+                short: 'NSI',
+                badge: 'bg-cyan-50 text-cyan-800 border-cyan-200',
+                bar: 'bg-cyan-600'
+            },
+            SI: {
+                code: 'SI',
+                name: "Sciences de l'Ingénieur",
+                short: 'SI',
+                badge: 'bg-sky-50 text-sky-700 border-sky-200',
+                bar: 'bg-sky-600'
+            },
+            SES: {
+                code: 'SES',
+                name: 'SES',
+                short: 'SES',
+                badge: 'bg-amber-50 text-amber-800 border-amber-200',
+                bar: 'bg-amber-500'
+            },
+            HGGSP: {
+                code: 'HGGSP',
+                name: 'HGGSP',
+                short: 'HGGSP',
+                badge: 'bg-orange-50 text-orange-800 border-orange-200',
+                bar: 'bg-orange-500'
+            },
+            HLP: {
+                code: 'HLP',
+                name: 'HLP',
+                short: 'HLP',
+                badge: 'bg-purple-50 text-purple-700 border-purple-200',
+                bar: 'bg-purple-600'
+            },
+            LLCE_ANG: {
+                code: 'LLCE_ANG',
+                name: 'LLCE Anglais',
+                short: 'LLCE Ang.',
+                badge: 'bg-rose-50 text-rose-700 border-rose-200',
+                bar: 'bg-rose-500'
+            },
+            LLCE_ESP: {
+                code: 'LLCE_ESP',
+                name: 'LLCE Espagnol',
+                short: 'LLCE Esp.',
+                badge: 'bg-red-50 text-red-700 border-red-200',
+                bar: 'bg-red-500'
+            },
+            ARTS: {
+                code: 'ARTS',
+                name: 'Arts',
+                short: 'Arts',
+                badge: 'bg-fuchsia-50 text-fuchsia-700 border-fuchsia-200',
+                bar: 'bg-fuchsia-600'
+            },
+            BIO_ECO: {
+                code: 'BIO_ECO',
+                name: 'Biologie-Écologie',
+                short: 'Bio-Éco',
+                badge: 'bg-lime-50 text-lime-800 border-lime-200',
+                bar: 'bg-lime-600'
+            }
+        };
+
+        // Banque de problématiques authentiques par spécialité pour générer les 140 dossiers
+        const QUESTION_BANK = {
+            MATHS: [
+                "Comment les chaînes de Markov permettent-elles à l'algorithme PageRank de classer les pages web ?",
+                "En quoi la loi normale et les intervalles de fluctuation permettent-ils de contrôler la qualité industrielle ?",
+                "Comment le chiffrement RSA repose-t-il sur la difficulté de factoriser de grands nombres premiers ?",
+                "Comment les équations différentielles permettent-elles de modéliser la propagation d'une épidémie (modèle SIR) ?",
+                "Pourquoi le paradoxe des anniversaires défie-t-il l'intuition probabiliste et impacte-t-il la cybersécurité ?",
+                "Comment l'intégrale de Riemann permet-elle d'évaluer les inégalités de revenus via l'indice de Gini ?",
+                "Comment la méthode de Monte-Carlo utilise-t-elle les probabilités pour approximer des aires complexes ?",
+                "En quoi les suites numériques permettent-elles d'analyser la viabilité financière d'un emprunt immobilier ?"
+            ],
+            PC: [
+                "Comment l'effet Doppler est-il exploité en astrophysique pour détecter des exoplanètes ?",
+                "Comment la synthèse de l'aspirine et son contrôle par spectroscopie IR garantissent-ils la pureté du médicament ?",
+                "Comment le stockage de l'énergie solaire sous forme d'hydrogène vert répond-il aux enjeux de transition énergétique ?",
+                "Comment les casques à réduction de bruit active utilisent-ils les interférences destructives ?",
+                "Comment la mécanique newtonienne permet-elle d'optimiser la mise en orbite géostationnaire d'un satellite ?",
+                "Pourquoi le pH sanguin doit-il être régulé par des solutions tampons dans l'organisme humain ?",
+                "Comment l'échographie médicale utilise-t-elle la réflexion des ultrasons pour observer les tissus ?",
+                "Comment la datation au carbone 14 permet-elle de reconstituer l'âge des vestiges archéologiques ?"
+            ],
+            SVT: [
+                "Comment le système immunitaire adaptatif garde-t-il la mémoire d'un agent pathogène après vaccination ?",
+                "En quoi l'épigénétique montre-t-elle que l'environnement influence l'expression de nos gènes sans modifier l'ADN ?",
+                "Comment les carottes glaciaires permettent-elles de reconstituer les variations climatiques du Quaternaire ?",
+                "Comment la plasticité cérébrale permet-elle la récupération fonctionnelle après un accident vasculaire cérébral ?",
+                "Comment la symbiose mycorhizienne améliore-t-elle la nutrition hydrominérale des plantes cultivées ?",
+                "Comment l'étude des ophiolites alpines permet-elle de retracer l'histoire d'un ancien océan disparu ?",
+                "Pourquoi la résistance bactérienne aux antibiotiques illustre-t-elle la sélection naturelle en temps réel ?"
+            ],
+            NSI: [
+                "Comment l'algorithme A* optimise-t-il le calcul d'itinéraire en temps réel dans les systèmes GPS ?",
+                "En quoi la programmation dynamique permet-elle de réduire la complexité temporelle du problème du sac à dos ?",
+                "Comment les arbres binaires de recherche accélèrent-ils l'indexation dans les bases de données massives ?",
+                "Comment le protocole HTTPS garantit-il l'authentification et la confidentialité des échanges sur le Web ?",
+                "Quelles sont les limites algorithmiques et éthiques de la reconnaissance faciale par réseaux de neurones ?",
+                "Comment les algorithmes de compression sans perte (codage de Huffman) réduisent-ils le poids des fichiers ?"
+            ],
+            SI: [
+                "Comment l'asservissement PID permet-il à un drone quadricoptère de maintenir sa stabilité en vol stationnaire ?",
+                "Comment le freinage régénératif d'un véhicule électrique optimise-t-il son autonomie énergétique ?",
+                "Comment l'analyse du cycle de vie (ACV) permet-elle d'éco-concevoir une prothèse myoélectrique ?",
+                "Comment les capteurs LiDAR permettent-ils à un robot autonome de cartographier son environnement en 3D ?"
+            ],
+            SES: [
+                "La taxation du carbone est-elle un instrument économique suffisant pour corriger les externalités négatives climatiques ?",
+                "Comment la précarisation de l'emploi remet-elle en question le rôle intégrateur du travail aujourd'hui ?",
+                "Les politiques monétaires non conventionnelles de la BCE permettent-elles de relancer l'investissement sans inflation ?",
+                "En quoi l'école démocratique parvient-elle ou échoue-t-elle à réduire la reproduction des inégalités sociales ?",
+                "Le protectionnisme vert européen est-il compatible avec les règles du commerce international ?",
+                "Comment l'ubérisation transforme-t-elle les frontières entre salariat et travail indépendant ?",
+                "Pourquoi les crises financières sont-elles intrinsèquement liées aux asymétries d'information sur les marchés ?"
+            ],
+            HGGSP: [
+                "L'espace extra-atmosphérique est-il devenu le nouveau théâtre de rivalités géopolitiques entre puissances ?",
+                "Comment la maîtrise des câbles sous-marins de communication constitue-t-elle un enjeu majeur de souveraineté ?",
+                "Le patrimoine culturel est-il un outil de soft power ou une cible privilégiée dans les conflits contemporains ?",
+                "Comment le droit international de l'environnement tente-t-il de concilier souveraineté des États et protection du climat ?",
+                "La mémoire de la guerre d'Algérie en France : comment est-on passé de l'oubli officiel à une reconnaissance plurielle ?",
+                "L'Arctique : nouvelle frontière économique ou sanctuaire écologique menacé par le réchauffement climatique ?"
+            ],
+            HLP: [
+                "La parole politique peut-elle encore convaincre à l'ère de la communication instantanée et des réseaux sociaux ?",
+                "Comment la littérature témoigne-t-elle de l'indicible face aux traumatismes historiques du XXe siècle ?",
+                "L'intelligence artificielle remet-elle en cause la définition philosophique de la création artistique et de l'auteur ?",
+                "La recherche du bonheur individuel est-elle compatible avec les exigences de la vie en société ?",
+                "En quoi le langage est-il à la fois un instrument d'émancipation et un outil de domination symbolique ?"
+            ],
+            LLCE_ANG: [
+                "How does dystopian fiction in British literature warn against surveillance and authoritarianism?",
+                "To what extent has the Harlem Renaissance reshaped African-American cultural identity in the 20th century?",
+                "How do contemporary Scottish writers use language and landscape to question national identity?",
+                "In what ways does Gothic literature explore the darker side of Victorian scientific progress?"
+            ],
+            LLCE_ESP: [
+                "¿Cómo el muralismo mexicano convirtió el arte público en un instrumento de educación y memoria revolucionaria?",
+                "¿De qué manera el realismo mágico permite denunciar las dictaduras latinoamericanas del siglo XX?",
+                "¿Cómo refleja el cine de Pedro Almodóvar la transformación social y cultural de España desde la Movida?"
+            ],
+            ARTS: [
+                "Comment l'architecture bioclimatique contemporaine réinvente-t-elle le rapport entre bâtiment et paysage ?",
+                "En quoi le détournement d'objets du quotidien dans l'art contemporain interroge-t-il la société de consommation ?",
+                "Comment le clair-obscur au cinéma hérite-t-il des techniques picturales du Caravage ?"
+            ],
+            BIO_ECO: [
+                "Comment l'agroforesterie permet-elle de concilier rendement agricole et restauration de la biodiversité des sols ?",
+                "En quoi la lutte biologique par auxiliaires de culture réduit-elle la dépendance aux produits phytosanitaires ?",
+                "Comment la gestion durable des zones humides atténue-t-elle les effets des crues et de la sécheresse ?"
+            ]
+        };
+
+        // Questions transversales (croisant deux spécialités)
+        const TRANSVERSAL_QUESTIONS = [
+            { sp1: 'MATHS', sp2: 'PC', q: "Comment les équations différentielles modélisent-elles la décharge d'un condensateur dans un défibrillateur ?" },
+            { sp1: 'MATHS', sp2: 'SES', q: "Comment la corrélation statistique se distingue-t-elle de la causalité dans l'évaluation des politiques publiques ?" },
+            { sp1: 'PC', sp2: 'SVT', q: "Comment la radiothérapie cible-t-elle les cellules tumorales tout en limitant l'irradiation des tissus sains ?" },
+            { sp1: 'HGGSP', sp2: 'SES', q: "La transition énergétique crée-t-elle une nouvelle dépendance géopolitique aux métaux critiques ?" },
+            { sp1: 'NSI', sp2: 'MATHS', q: "Comment l'algorithme de descente de gradient permet-il d'entraîner un modèle d'apprentissage automatique ?" },
+            { sp1: 'HLP', sp2: 'HGGSP', q: "Comment le procès de Nuremberg a-t-il redéfini philosophiquement et juridiquement la notion de crime contre l'humanité ?" },
+            { sp1: 'SVT', sp2: 'PC', q: "Comment la photosynthèse artificielle pourrait-elle produire des carburants propres à partir de CO2 et de lumière ?" },
+            { sp1: 'SES', sp2: 'MATHS', q: "Comment la théorie des jeux permet-elle d'expliquer les stratégies de fixation des prix dans un oligopole ?" }
+        ];
+
+        // =========================================================================
+        // 2. GÉNÉRATEUR DES 140 ÉLÈVES DE LA COHORTE (Tle 1 à Tle 5)
+        // =========================================================================
+        function generateCohort140() {
+            const lastNames = [
+                "MARTIN", "BERNARD", "THOMAS", "PETIT", "ROBERT", "RICHARD", "DURAND", "DUBOIS", "MOREAU", "LAURENT",
+                "SIMON", "MICHEL", "LEFEBVRE", "LEROY", "ROUX", "DAVID", "BERTRAND", "MOREL", "FOURNIER", "GIRARD",
+                "BONNET", "DUPONT", "LAMBERT", "FONTAINE", "ROUSSEAU", "VINCENT", "MULLER", "LEFEVRE", "FAURE", "ANDRE",
+                "MERCIER", "BLANC", "GUERIN", "BOYER", "GARNIER", "CHEVALIER", "FRANCOIS", "LEGRAND", "GAUTHIER", "PERRIN",
+                "ROBIN", "CLEMENT", "MORIN", "NICOLAS", "HENRY", "ROUSSEL", "MATHIEU", "GAUTIER", "MASSON", "MARCHAND",
+                "DUVAL", "DENIS", "DUMONT", "MARIE", "LEMAIRE", "NOEL", "MEYER", "DUFOUR", "MEUNIER", "BRUN",
+                "BLANCHARD", "GIRAUD", "JOLY", "RIVIERE", "LUCAS", "BRUNET", "GAILLARD", "BARBIER", "ARNAUD", "MARTINEZ",
+                "GERARD", "ROCHE", "RENARD", "SCHMITT", "ROY", "LEROUX", "COLIN", "VIDAL", "CARON", "PICARD",
+                "ROGER", "FABRE", "AUBERT", "LEMOINE", "RENAUD", "DUMAS", "LACROIX", "OLIVIER", "PHILIPPE", "BOURGEOIS",
+                "PIERRE", "BENOIT", "REY", "LECLERC", "PAYET", "ROLAND", "LECLERCQ", "GUILLAUME", "LECOMTE", "LOPEZ",
+                "JEAN", "DUPUY", "GUILLOT", "HUBERT", "BERGER", "CARPENTIER", "SANCHEZ", "DUPUIS", "MOULIN", "LOUIS",
+                "DESCHAMPS", "HUET", "VASSEUR", "PEREZ", "BOUCHER", "FLEURY", "ROYER", "KLEIN", "JACQUET", "ADAM",
+                "PARIS", "POIRIER", "MARTY", "AUBRY", "GUYOT", "CARRE", "CHARLES", "RENAULT", "CHARPENTIER", "MENARD",
+                "MAILLARD", "BARON", "BERTIN", "BAILLY", "HERVE", "SCHNEIDER", "FERNANDEZ", "LE GALL", "COLLET", "LEGER"
+            ];
+
+            const firstNames = [
+                "Camille", "Lucas", "Chloé", "Hugo", "Léa", "Nathan", "Manon", "Enzo", "Inès", "Louis",
+                "Jade", "Gabriel", "Louise", "Arthur", "Alice", "Jules", "Zoé", "Raphaël", "Emma", "Maël",
+                "Lina", "Noah", "Sarah", "Adam", "Juliette", "Paul", "Clara", "Sacha", "Eva", "Gabin",
+                "Romane", "Liam", "Agathe", "Ethan", "Margaux", "Tom", "Victoria", "Mathis", "Apolline", "Maxime",
+                "Yasmine", "Théo", "Léna", "Mohamed", "Anna", "Antoine", "Julia", "Nolan", "Iris", "Axel",
+                "Louna", "Valentin", "Alicia", "Samuel", "Célia", "Baptiste", "Margot", "Clément", "Elsa", "Rayan",
+                "Victoire", "Marius", "Ambre", "Victor", "Jeanne", "Eliott", "Éléonore", "Timéo", "Nina", "Sébastien",
+                "capucine", "Robin", "Constance", "Corentin", "Solène", "Alexandre", "Héloïse", "Oscar", "Diane", "Evan",
+                "Salomé", "Benoît", "Adèle", "Dorian", "Noémie", "Quentin", "Roxane", "Gaspard", "Bérénice", "Kylian",
+                "Thaïs", "Simon", "Lison", "Matéo", "garance", "Tristan", "Pauline", "Lenny", "Fanny", "Aubin",
+                "Zélie", "Malo", "Émilie", "Lorenzo", "Candice", "Ibrahim", "Maëlle", "Ugo", "Soline", "Augustin",
+                "Nour", "Émile", "Chiara", "Basile", "Ysaline", "Léo", "Charline", "Ilyes", "Aurore", "Côme",
+                "Ophélie", "Alban", "Anouk", "Tanguy", "Sixtine", "Rémi", "Daphné", "Esteban", "Cassandre", "Yanis",
+                "Alix", "Damien", "Joséphine", "titouan", "Blandine", "Jérémy", "Éloïse", "Maxence", "Claire", "Florian"
+            ].map(f => f.charAt(0).toUpperCase() + f.slice(1));
+
+            // Doublettes représentatives d'un lycée général de 5 classes (28 élèves / classe)
+            const doublettesPool = [
+                ['MATHS', 'PC'], ['MATHS', 'PC'], ['MATHS', 'PC'], ['MATHS', 'PC'],
+                ['PC', 'SVT'], ['PC', 'SVT'], ['PC', 'SVT'],
+                ['MATHS', 'SES'], ['MATHS', 'SES'], ['MATHS', 'SES'],
+                ['HGGSP', 'SES'], ['HGGSP', 'SES'], ['HGGSP', 'SES'],
+                ['MATHS', 'NSI'], ['MATHS', 'NSI'],
+                ['MATHS', 'SI'], ['PC', 'SI'],
+                ['HLP', 'HGGSP'], ['HLP', 'LLCE_ANG'], ['HGGSP', 'LLCE_ANG'],
+                ['LLCE_ANG', 'SES'], ['LLCE_ESP', 'HGGSP'],
+                ['SVT', 'BIO_ECO'], ['PC', 'BIO_ECO'],
+                ['ARTS', 'HLP'], ['ARTS', 'LLCE_ANG'],
+                ['MATHS', 'SVT'], ['SVT', 'SES']
+            ];
+
+            const orientations = [
+                "CPGE MPSI / PCSI", "PASS / LAS (Médecine)", "École d'ingénieur post-bac", "Sciences Po / IEP",
+                "Licence Droit - Économie", "CPGE ECG", "BUT Informatique", "Licence Physique-Chimie",
+                "CPGE BCPST", "École de commerce", "Licence STAPS / Kiné", "École d'architecture",
+                "BUT Génie Biologique", "Licence LLCE / Traduction", "Double licence Maths-Éco", "DN MADE / Beaux-Arts"
+            ];
+
+            const commentsPool = [
+                "Excellente maîtrise disciplinaire et problématique très bien formulée.",
+                "Bon début, veiller à ancrer davantage l'argumentation dans les notions du programme de Terminale.",
+                "Support papier très clair et synthétique. Bon entraînement à l'oral blanc.",
+                "Attention à la gestion du temps (exposé un peu trop long lors du premier passage).",
+                "Problématique Q2 à affiner pour éviter un exposé trop descriptif.",
+                "Très bonne aisance orale et capacité à rebondir pendant l'entretien de 10 min.",
+                "Relance effectuée : la Q2 doit être finalisée rapidement.",
+                "Lien très pertinent entre les deux spécialités et le projet d'orientation Parcoursup.",
+                "Travail sérieux, il reste à s'entraîner sans lire ses notes.",
+                ""
+            ];
+
+            const classes = ["Tle 1", "Tle 2", "Tle 3", "Tle 4", "Tle 5"];
+            const studentsList = [];
+
+            for (let i = 0; i < 140; i++) {
+                // Déterminisme pseudo-aléatoire propre pour un rendu cohérent et équilibré
+                const classIndex = Math.floor(i / 28); // 28 élèves par classe exactement (5 * 28 = 140)
+                const studentClass = classes[classIndex];
+                const doublette = doublettesPool[i % doublettesPool.length];
+                const spe1 = doublette[0];
+                const spe2 = doublette[1];
+
+                // Profil d'avancement varié sur les 140 élèves
+                // ~30% Oral blanc évalué, ~25% Prêts (Sujets+Support), ~25% Sujets validés, ~12% En cours, ~8% En retard/Alerte
+                const profileMod = i % 20;
+                let q1Status = 'VALIDATED';
+                let q2Status = 'VALIDATED';
+                let checkQ1 = true;
+                let checkQ2 = true;
+                let checkSupport = false;
+                let checkOral = false;
+                let duration = '';
+                let grade = null;
+
+                if (profileMod < 6) {
+                    // Oral blanc passé et noté (30%)
+                    checkSupport = true;
+                    checkOral = true;
+                    const mins = (i % 3 === 0) ? '10m12' : `09m${String(25 + (i % 33)).padStart(2, '0')}`;
+                    duration = mins;
+                    grade = Math.round((11.5 + ((i * 1.7) % 8)) * 2) / 2; // Notes entre 11.5 et 19.5
+                } else if (profileMod < 11) {
+                    // Sujets validés + Supports prêts (25%)
+                    checkSupport = true;
+                } else if (profileMod < 16) {
+                    // Q1 et Q2 validées, supports en cours (25%)
+                } else if (profileMod < 18) {
+                    // Q1 validée, Q2 à affiner (10%)
+                    q2Status = 'DRAFT';
+                    checkQ2 = false;
+                } else {
+                    // Alerte retard : Q2 manquante ou Q1 à affiner (10%)
+                    q1Status = (i % 2 === 0) ? 'VALIDATED' : 'DRAFT';
+                    checkQ1 = (q1Status === 'VALIDATED');
+                    q2Status = 'MISSING';
+                    checkQ2 = false;
+                }
+
+                // Sélection des questions
+                const q1Pool = QUESTION_BANK[spe1] || QUESTION_BANK.MATHS;
+                const q1Title = q1Pool[(i + classIndex) % q1Pool.length];
+
+                let q2Title = "";
+                let q2Spe = spe2;
+
+                if (q2Status === 'MISSING') {
+                    q2Title = "";
+                } else {
+                    // 1 élève sur 4 a une question 2 transversale
+                    const transv = TRANSVERSAL_QUESTIONS.find(t => (t.sp1 === spe1 && t.sp2 === spe2) || (t.sp1 === spe2 && t.sp2 === spe1));
+                    if (transv && i % 4 === 0) {
+                        q2Title = transv.q;
+                        q2Spe = 'TRANSVERSAL';
+                    } else {
+                        const q2Pool = QUESTION_BANK[spe2] || QUESTION_BANK.SES;
+                        q2Title = q2Pool[(i * 3 + 1) % q2Pool.length];
+                    }
+                }
+
+                studentsList.push({
+                    id: `stu_140_${i + 1}`,
+                    lastName: lastNames[i],
+                    firstName: firstNames[i],
+                    studentClass,
+                    spe1,
+                    spe2,
+                    orientation: orientations[(i + classIndex * 2) % orientations.length],
+                    q1: {
+                        spe: spe1,
+                        title: q1Title,
+                        status: q1Status
+                    },
+                    q2: {
+                        spe: q2Spe,
+                        title: q2Title,
+                        status: q2Status
+                    },
+                    steps: {
+                        q1: checkQ1,
+                        q2: checkQ2,
+                        support: checkSupport,
+                        oral: checkOral
+                    },
+                    duration,
+                    grade,
+                    comments: commentsPool[i % commentsPool.length]
+                });
+            }
+
+            return studentsList;
+        }
+
+        // =========================================================================
+        // 3. ÉTAT GLOBAL & PERSISTANCE LOCALSTORAGE
+        // =========================================================================
+        let students = [];
+        let filteredStudents = [];
+        let currentPage = 1;
+        let pageSize = 25;
+        let isAnalyticsOpen = true;
+        let confirmCallback = null;
+
+        window.addEventListener('DOMContentLoaded', () => {
+            populateSpecialtySelects();
+            loadStudents();
+            renderAll();
+        });
+
+        function populateSpecialtySelects() {
+            const filterSel = document.getElementById('filterSpecialty');
+            const formSpe1 = document.getElementById('formSpe1');
+            const formSpe2 = document.getElementById('formSpe2');
+
+            Object.values(SPECIALTIES).forEach(sp => {
+                // Filtre principal
+                const optFilter = document.createElement('option');
+                optFilter.value = sp.code;
+                optFilter.textContent = sp.name;
+                filterSel.appendChild(optFilter);
+
+                // Formulaire Spé 1 & Spé 2
+                const opt1 = document.createElement('option');
+                opt1.value = sp.code;
+                opt1.textContent = sp.name;
+                formSpe1.appendChild(opt1);
+
+                const opt2 = document.createElement('option');
+                opt2.value = sp.code;
+                opt2.textContent = sp.name;
+                formSpe2.appendChild(opt2);
+            });
+        }
+
+        function loadStudents() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        students = parsed;
+                        return;
+                    }
+                }
+            } catch (e) {
+                console.error("Erreur lecture localStorage:", e);
+            }
+            students = generateCohort140();
+            saveStudents();
+        }
+
+        function saveStudents() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(students));
+            } catch (e) {
+                console.error("Erreur sauvegarde localStorage:", e);
+                showToast("Erreur de sauvegarde locale", "error");
+            }
+        }
+
+        // Calcul du score d'avancement d'un élève (0 à 100%)
+        function getStudentProgress(s) {
+            const st = s.steps || {};
+            let score = 0;
+            if (st.q1) score += 25;
+            if (st.q2) score += 25;
+            if (st.support) score += 25;
+            if (st.oral) score += 25;
+            return score;
+        }
+
+        // =========================================================================
+        // 4. RENDU DU TABLEAU DE BORD ANALYTIQUE (KPI + SPÉCIALITÉS + CLASSES)
+        // =========================================================================
+        function renderAll() {
+            updateDashboard();
+            applyFiltersAndRenderTable();
+        }
+
+        function updateDashboard() {
+            const total = students.length;
+            document.getElementById('kpiTotal').textContent = total;
+
+            if (total === 0) {
+                document.getElementById('kpiGlobalPct').textContent = '0%';
+                document.getElementById('kpiGlobalBar').style.width = '0%';
+                return;
+            }
+
+            let sumProgress = 0;
+            let q1ValidCount = 0;
+            let q2ValidCount = 0;
+            let bothValidCount = 0;
+            let supportReadyCount = 0;
+            let oralDoneCount = 0;
+            let alertsCount = 0;
+            let grades = [];
+
+            // Compteurs par spécialité
+            const speStats = {};
+            Object.keys(SPECIALTIES).forEach(code => {
+                speStats[code] = { studentsCount: 0, totalSteps: 0, completedSteps: 0 };
+            });
+
+            // Compteurs par classe
+            const classNames = ["Tle 1", "Tle 2", "Tle 3", "Tle 4", "Tle 5"];
+            const classStats = {};
+            classNames.forEach(c => {
+                classStats[c] = { count: 0, sumPct: 0 };
+            });
+
+            students.forEach(s => {
+                const st = s.steps || {};
+                const prog = getStudentProgress(s);
+                sumProgress += prog;
+
+                if (st.q1) q1ValidCount++;
+                if (st.q2) q2ValidCount++;
+                if (st.q1 && st.q2) bothValidCount++;
+                if (st.support) supportReadyCount++;
+                if (st.oral) oralDoneCount++;
+
+                // Alerte si Q1 ou Q2 manquante / non validée
+                if (!st.q1 || !st.q2 || s.q1?.status === 'MISSING' || s.q2?.status === 'MISSING') {
+                    alertsCount++;
+                }
+
+                if (s.grade !== null && s.grade !== '' && !isNaN(parseFloat(s.grade))) {
+                    grades.push(parseFloat(s.grade));
+                }
+
+                // Agrégation par spécialité (Spé 1 et Spé 2 de l'élève)
+                const studentSpes = new Set([s.spe1, s.spe2]);
+                studentSpes.forEach(code => {
+                    if (speStats[code]) {
+                        speStats[code].studentsCount++;
+                        speStats[code].totalSteps += 4;
+                        speStats[code].completedSteps += (st.q1 ? 1 : 0) + (st.q2 ? 1 : 0) + (st.support ? 1 : 0) + (st.oral ? 1 : 0);
+                    }
+                });
+
+                // Agrégation par classe
+                if (classStats[s.studentClass]) {
+                    classStats[s.studentClass].count++;
+                    classStats[s.studentClass].sumPct += prog;
+                }
+            });
+
+            // Mise à jour des 5 KPI
+            const avgProgress = Math.round(sumProgress / total);
+            document.getElementById('kpiGlobalPct').textContent = `${avgProgress}%`;
+            document.getElementById('kpiGlobalBar').style.width = `${avgProgress}%`;
+
+            document.getElementById('kpiBothValid').textContent = bothValidCount;
+            document.getElementById('kpiBothValidPct').textContent = `${Math.round((bothValidCount / total) * 100)}%`;
+            document.getElementById('kpiQ1Valid').textContent = q1ValidCount;
+            document.getElementById('kpiQ2Valid').textContent = q2ValidCount;
+
+            document.getElementById('kpiSupportReady').textContent = supportReadyCount;
+            document.getElementById('kpiSupportReadyPct').textContent = `${Math.round((supportReadyCount / total) * 100)}%`;
+
+            document.getElementById('kpiOralDone').textContent = oralDoneCount;
+            document.getElementById('kpiOralDonePct').textContent = `${Math.round((oralDoneCount / total) * 100)}%`;
+            document.getElementById('kpiAlerts').textContent = alertsCount;
+
+            if (grades.length > 0) {
+                const avg = (grades.reduce((a, b) => a + b, 0) / grades.length).toFixed(2);
+                document.getElementById('kpiAvgGrade').textContent = avg;
+                document.getElementById('kpiGradedCount').textContent = `Sur ${grades.length} élève(s) évalué(s)`;
+            } else {
+                document.getElementById('kpiAvgGrade').textContent = '-';
+                document.getElementById('kpiGradedCount').textContent = 'Sur 0 élève évalué';
+            }
+
+            // Rendu Grille Spécialités
+            const activeSpeFilter = document.getElementById('filterSpecialty').value;
+            const speGrid = document.getElementById('specialtyBreakdownGrid');
+            speGrid.innerHTML = Object.values(SPECIALTIES)
+                .filter(sp => speStats[sp.code].studentsCount > 0)
+                .sort((a, b) => speStats[b.code].studentsCount - speStats[a.code].studentsCount)
+                .map(sp => {
+                    const stat = speStats[sp.code];
+                    const pct = stat.totalSteps > 0 ? Math.round((stat.completedSteps / stat.totalSteps) * 100) : 0;
+                    const isSelected = activeSpeFilter === sp.code;
+                    return `
+                        <div onclick="quickFilterSpecialty('${sp.code}')" 
+                            class="p-2.5 rounded-xl border transition cursor-pointer ${isSelected ? 'bg-indigo-50/80 border-indigo-400 ring-2 ring-indigo-500/20' : 'bg-slate-50/70 border-slate-200/70 hover:bg-white hover:border-slate-300'}">
+                            <div class="flex items-center justify-between text-xs mb-1.5">
+                                <span class="px-2 py-0.5 rounded font-semibold border text-[11px] ${sp.badge}">${sp.name}</span>
+                                <span class="font-bold text-slate-700">${stat.studentsCount} <span class="font-normal text-slate-400">él.</span></span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <div class="w-full bg-slate-200/70 rounded-full h-1.5 overflow-hidden">
+                                    <div class="${sp.bar} h-1.5 rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+                                </div>
+                                <span class="text-[11px] font-bold text-slate-600 w-8 text-right">${pct}%</span>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+            // Rendu Liste Classes
+            const classList = document.getElementById('classBreakdownList');
+            classList.innerHTML = classNames.map(cName => {
+                const cStat = classStats[cName];
+                const pct = cStat.count > 0 ? Math.round(cStat.sumPct / cStat.count) : 0;
+                return `
+                    <div class="text-xs">
+                        <div class="flex justify-between items-center mb-1">
+                            <span class="font-semibold text-slate-700">${cName} <span class="text-slate-400 font-normal">(${cStat.count} élèves)</span></span>
+                            <span class="font-bold text-indigo-600">${pct}%</span>
+                        </div>
+                        <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+                            <div class="bg-gradient-to-r from-indigo-600 to-blue-500 h-2 rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function toggleAnalyticsPanel() {
+            isAnalyticsOpen = !isAnalyticsOpen;
+            const body = document.getElementById('analyticsBody');
+            const text = document.getElementById('analyticsToggleText');
+            const icon = document.getElementById('analyticsToggleIcon');
+
+            body.classList.toggle('hidden', !isAnalyticsOpen);
+            text.textContent = isAnalyticsOpen ? 'Masquer' : 'Afficher';
+            icon.style.transform = isAnalyticsOpen ? 'rotate(0deg)' : 'rotate(180deg)';
+        }
+
+        function quickFilterSpecialty(speCode) {
+            const sel = document.getElementById('filterSpecialty');
+            sel.value = (sel.value === speCode) ? 'ALL' : speCode;
+            handleFilterChange();
+            updateDashboard();
+        }
+
+        // =========================================================================
+        // 5. FILTRAGE, TRI, PAGINATION & RENDU DU TABLEAU
+        // =========================================================================
+        function handleFilterChange() {
+            currentPage = 1;
+            applyFiltersAndRenderTable();
+            updateDashboard();
+        }
+
+        function handlePageSizeChange() {
+            pageSize = parseInt(document.getElementById('pageSizeSelect').value, 10) || 25;
+            currentPage = 1;
+            renderPaginatedTable();
+        }
+
+        function clearSearch() {
+            document.getElementById('searchInput').value = '';
+            handleFilterChange();
+        }
+
+        function resetAllFilters() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('filterSpecialty').value = 'ALL';
+            document.getElementById('filterClass').value = 'ALL';
+            document.getElementById('filterStatus').value = 'ALL';
+            document.getElementById('sortOrder').value = 'NAME_ASC';
+            currentPage = 1;
+            applyFiltersAndRenderTable();
+            updateDashboard();
+        }
+
+        function applyFiltersAndRenderTable() {
+            const search = document.getElementById('searchInput').value.trim().toLowerCase();
+            const speFilter = document.getElementById('filterSpecialty').value;
+            const classFilter = document.getElementById('filterClass').value;
+            const statusFilter = document.getElementById('filterStatus').value;
+            const sortOrder = document.getElementById('sortOrder').value;
+
+            document.getElementById('clearSearchBtn').classList.toggle('hidden', search === '');
+            const hasFilters = search !== '' || speFilter !== 'ALL' || classFilter !== 'ALL' || statusFilter !== 'ALL';
+            document.getElementById('resetFiltersBtn').classList.toggle('hidden', !hasFilters);
+
+            filteredStudents = students.filter(s => {
+                // Filtre Spécialité (Spé 1 OU Spé 2)
+                if (speFilter !== 'ALL' && s.spe1 !== speFilter && s.spe2 !== speFilter) {
+                    return false;
+                }
+                // Filtre Classe
+                if (classFilter !== 'ALL' && s.studentClass !== classFilter) {
+                    return false;
+                }
+                // Filtre Statut
+                const st = s.steps || {};
+                if (statusFilter === 'ALERT') {
+                    if (st.q1 && st.q2 && s.q1?.status !== 'MISSING' && s.q2?.status !== 'MISSING') return false;
+                } else if (statusFilter === 'TO_VALIDATE') {
+                    if (st.q1 && st.q2) return false;
+                } else if (statusFilter === 'READY_ORAL') {
+                    if (!(st.q1 && st.q2 && st.support)) return false;
+                } else if (statusFilter === 'ORAL_DONE') {
+                    if (!st.oral) return false;
+                }
+
+                // Recherche textuelle
+                if (search !== '') {
+                    const blob = [
+                        s.lastName, s.firstName, s.studentClass,
+                        SPECIALTIES[s.spe1]?.name, SPECIALTIES[s.spe2]?.name,
+                        s.orientation, s.q1?.title, s.q2?.title, s.comments
+                    ].filter(Boolean).join(' ').toLowerCase();
+
+                    if (!blob.includes(search)) return false;
+                }
+
+                return true;
+            });
+
+            // Tri
+            filteredStudents.sort((a, b) => {
+                if (sortOrder === 'NAME_ASC') {
+                    return a.lastName.localeCompare(b.lastName, 'fr') || a.firstName.localeCompare(b.firstName, 'fr');
+                }
+                if (sortOrder === 'CLASS_ASC') {
+                    return a.studentClass.localeCompare(b.studentClass, 'fr') || a.lastName.localeCompare(b.lastName, 'fr');
+                }
+                if (sortOrder === 'PROGRESS_DESC') {
+                    return getStudentProgress(b) - getStudentProgress(a) || a.lastName.localeCompare(b.lastName, 'fr');
+                }
+                if (sortOrder === 'PROGRESS_ASC') {
+                    return getStudentProgress(a) - getStudentProgress(b) || a.lastName.localeCompare(b.lastName, 'fr');
+                }
+                if (sortOrder === 'GRADE_DESC') {
+                    const gA = (a.grade !== null && a.grade !== '') ? parseFloat(a.grade) : -1;
+                    const gB = (b.grade !== null && b.grade !== '') ? parseFloat(b.grade) : -1;
+                    return gB - gA || a.lastName.localeCompare(b.lastName, 'fr');
+                }
+                return 0;
+            });
+
+            document.getElementById('filteredTotalCount').textContent = filteredStudents.length;
+            document.getElementById('printSummary').textContent = `Impression du ${new Date().toLocaleDateString('fr-FR')} — ${filteredStudents.length} élève(s) affiché(s)`;
+
+            renderPaginatedTable();
+        }
+
+        function renderPaginatedTable() {
+            const tbody = document.getElementById('studentsTableBody');
+            const emptyState = document.getElementById('emptyState');
+            const paginationFooter = document.getElementById('paginationFooter');
+
+            const totalFiltered = filteredStudents.length;
+
+            if (totalFiltered === 0) {
+                tbody.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                paginationFooter.classList.add('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            paginationFooter.classList.remove('hidden');
+
+            const totalPages = Math.ceil(totalFiltered / pageSize);
+            if (currentPage > totalPages) currentPage = totalPages;
+            if (currentPage < 1) currentPage = 1;
+
+            const startIdx = (currentPage - 1) * pageSize;
+            const endIdx = Math.min(startIdx + pageSize, totalFiltered);
+            const pageSlice = filteredStudents.slice(startIdx, endIdx);
+
+            tbody.innerHTML = pageSlice.map((s, idx) => {
+                const rowNum = startIdx + idx + 1;
+                const sp1 = SPECIALTIES[s.spe1] || SPECIALTIES.MATHS;
+                const sp2 = SPECIALTIES[s.spe2] || SPECIALTIES.PC;
+                const st = s.steps || { q1: false, q2: false, support: false, oral: false };
+                const prog = getStudentProgress(s);
+
+                // Badge statut Q1
+                const q1Badge = renderQuestionStatusBadge(s.q1?.status);
+                const q2Badge = renderQuestionStatusBadge(s.q2?.status);
+
+                // Badge spécialité support Q2
+                let q2SupportTag = '';
+                if (s.q2?.spe === 'TRANSVERSAL') {
+                    q2SupportTag = `<span class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-slate-800 text-white">Transversal</span>`;
+                } else if (s.q2?.spe && SPECIALTIES[s.q2.spe]) {
+                    const q2SpObj = SPECIALTIES[s.q2.spe];
+                    q2SupportTag = `<span class="px-1.5 py-0.5 text-[10px] font-semibold rounded border ${q2SpObj.badge}">${q2SpObj.short}</span>`;
+                }
+
+                // Note & Chrono
+                const hasGrade = s.grade !== null && s.grade !== '' && !isNaN(parseFloat(s.grade));
+                let gradeHtml = `<span class="text-[11px] text-slate-400 italic">—</span>`;
+                if (hasGrade) {
+                    const g = parseFloat(s.grade);
+                    const gCls = g >= 16 ? 'bg-emerald-100 text-emerald-800 border-emerald-200' :
+                                 g >= 12 ? 'bg-indigo-100 text-indigo-800 border-indigo-200' :
+                                           'bg-amber-100 text-amber-800 border-amber-200';
+                    gradeHtml = `<span class="inline-block px-2 py-0.5 rounded-md text-xs font-extrabold border ${gCls}">${g}/20</span>`;
+                }
+
+                return `
+                    <tr class="hover:bg-slate-50/90 transition-colors">
+                        <!-- Élève & Classe -->
+                        <td class="py-3 px-4 align-top">
+                            <div class="flex items-start gap-2">
+                                <span class="text-[11px] font-mono text-slate-400 mt-0.5 select-none">${String(rowNum).padStart(3, '0')}</span>
+                                <div>
+                                    <div class="font-bold text-slate-900 text-xs sm:text-sm leading-snug">
+                                        ${escapeHTML(s.lastName)} <span class="font-medium text-slate-700">${escapeHTML(s.firstName)}</span>
+                                    </div>
+                                    <div class="flex items-center gap-1.5 mt-1">
+                                        <span class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-slate-200/80 text-slate-700">${escapeHTML(s.studentClass)}</span>
+                                        <span class="text-[10px] font-semibold ${prog === 100 ? 'text-emerald-600' : 'text-slate-400'}">${prog}%</span>
+                                    </div>
+                                    ${s.orientation ? `<div class="text-[11px] text-slate-500 mt-1 line-clamp-1" title="${escapeHTML(s.orientation)}"><i class="fa-solid fa-compass text-[10px] text-slate-400 mr-1"></i>${escapeHTML(s.orientation)}</div>` : ''}
+                                </div>
+                            </div>
+                        </td>
+
+                        <!-- Doublette de spécialités -->
+                        <td class="py-3 px-3 align-top">
+                            <div class="flex flex-col items-start gap-1.5">
+                                <span class="px-2 py-0.5 text-[11px] font-semibold rounded-md border ${sp1.badge}">
+                                    1. ${sp1.short}
+                                </span>
+                                <span class="px-2 py-0.5 text-[11px] font-semibold rounded-md border ${sp2.badge}">
+                                    2. ${sp2.short}
+                                </span>
+                            </div>
+                        </td>
+
+                        <!-- Question 1 -->
+                        <td class="py-3 px-4 align-top">
+                            <div class="space-y-1">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="px-1.5 py-0.5 text-[10px] font-semibold rounded border ${sp1.badge}">${sp1.short}</span>
+                                    ${q1Badge}
+                                </div>
+                                <p class="text-xs leading-relaxed ${s.q1?.title ? 'text-slate-800 font-medium' : 'text-rose-500 italic'}">
+                                    ${s.q1?.title ? escapeHTML(s.q1.title) : 'Problématique Q1 non renseignée'}
+                                </p>
+                            </div>
+                        </td>
+
+                        <!-- Question 2 -->
+                        <td class="py-3 px-4 align-top">
+                            <div class="space-y-1">
+                                <div class="flex items-center gap-1.5">
+                                    ${q2SupportTag}
+                                    ${q2Badge}
+                                </div>
+                                <p class="text-xs leading-relaxed ${s.q2?.title ? 'text-slate-800 font-medium' : 'text-rose-500 italic'}">
+                                    ${s.q2?.title ? escapeHTML(s.q2.title) : 'Problématique Q2 non renseignée'}
+                                </p>
+                            </div>
+                        </td>
+
+                        <!-- Étapes Clés interactives -->
+                        <td class="py-3 px-3 align-top text-center">
+                            <div class="inline-grid grid-cols-2 gap-1 bg-slate-50 p-1.5 rounded-xl border border-slate-200/70">
+                                <button onclick="toggleStudentStep('${s.id}', 'q1')" title="Valider / Invalider Question 1"
+                                    class="px-2 py-1 rounded-lg text-[10px] font-bold border transition ${st.q1 ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-500 border-slate-200 hover:border-slate-300'}">
+                                    Q1
+                                </button>
+                                <button onclick="toggleStudentStep('${s.id}', 'q2')" title="Valider / Invalider Question 2"
+                                    class="px-2 py-1 rounded-lg text-[10px] font-bold border transition ${st.q2 ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-500 border-slate-200 hover:border-slate-300'}">
+                                    Q2
+                                </button>
+                                <button onclick="toggleStudentStep('${s.id}', 'support')" title="Plans et supports papier prêts"
+                                    class="px-2 py-1 rounded-lg text-[10px] font-bold border transition ${st.support ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-500 border-slate-200 hover:border-slate-300'}">
+                                    Support
+                                </button>
+                                <button onclick="toggleStudentStep('${s.id}', 'oral')" title="Oral blanc effectué"
+                                    class="px-2 py-1 rounded-lg text-[10px] font-bold border transition ${st.oral ? 'bg-purple-600 text-white border-purple-600' : 'bg-white text-slate-500 border-slate-200 hover:border-slate-300'}">
+                                    Oral
+                                </button>
+                            </div>
+                        </td>
+
+                        <!-- Chrono & Note -->
+                        <td class="py-3 px-3 align-top text-center">
+                            <div class="flex flex-col items-center gap-1">
+                                ${gradeHtml}
+                                ${s.duration ? `<span class="text-[11px] font-mono bg-slate-100 text-slate-700 px-1.5 py-0.5 rounded border border-slate-200"><i class="fa-regular fa-clock text-[10px] text-slate-400 mr-1"></i>${escapeHTML(s.duration)}</span>` : ''}
+                            </div>
+                        </td>
+
+                        <!-- Actions -->
+                        <td class="py-3 px-3 align-top text-right no-print">
+                            <div class="flex items-center justify-end gap-0.5">
+                                <button onclick="openStudentModal('${s.id}')" title="Ouvrir la fiche complète"
+                                    class="p-2 text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition">
+                                    <i class="fa-solid fa-pen-to-square"></i>
+                                </button>
+                                <button onclick="confirmDeleteStudent('${s.id}')" title="Supprimer l'élève"
+                                    class="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            // Mise à jour pied de pagination
+            document.getElementById('paginationInfo').innerHTML =
+                `Affichage de <strong>${startIdx + 1}</strong> à <strong>${endIdx}</strong> sur <strong>${totalFiltered}</strong> élève(s)`;
+
+            renderPaginationButtons(totalPages);
+        }
+
+        function renderPaginationButtons(totalPages) {
+            const container = document.getElementById('paginationControls');
+            if (totalPages <= 1) {
+                container.innerHTML = '';
+                return;
+            }
+
+            let html = `
+                <button onclick="goToPage(${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''} 
+                    class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 disabled:opacity-40 disabled:pointer-events-none font-medium">
+                    <i class="fa-solid fa-chevron-left text-[10px]"></i>
+                </button>
+            `;
+
+            for (let p = 1; p <= totalPages; p++) {
+                const active = p === currentPage;
+                html += `
+                    <button onclick="goToPage(${p})" 
+                        class="px-2.5 py-1 rounded-lg border font-semibold transition ${active ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'}">
+                        ${p}
+                    </button>
+                `;
+            }
+
+            html += `
+                <button onclick="goToPage(${currentPage + 1})" ${currentPage === totalPages ? 'disabled' : ''} 
+                    class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 disabled:opacity-40 disabled:pointer-events-none font-medium">
+                    <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                </button>
+            `;
+
+            container.innerHTML = html;
+        }
+
+        function goToPage(page) {
+            currentPage = page;
+            renderPaginatedTable();
+        }
+
+        function renderQuestionStatusBadge(status) {
+            if (status === 'VALIDATED') {
+                return `<span class="px-1.5 py-0.5 text-[10px] font-semibold rounded bg-emerald-50 text-emerald-700 border border-emerald-200"><i class="fa-solid fa-check text-[9px] mr-0.5"></i>Validée</span>`;
+            }
+            if (status === 'DRAFT') {
+                return `<span class="px-1.5 py-0.5 text-[10px] font-semibold rounded bg-amber-50 text-amber-700 border border-amber-200"><i class="fa-solid fa-pen text-[9px] mr-0.5"></i>À affiner</span>`;
+            }
+            return `<span class="px-1.5 py-0.5 text-[10px] font-semibold rounded bg-rose-50 text-rose-700 border border-rose-200"><i class="fa-solid fa-circle-exclamation text-[9px] mr-0.5"></i>Manquante</span>`;
+        }
+
+        // =========================================================================
+        // 6. INTERACTIONS RAPIDES & MODALE D'ÉDITION
+        // =========================================================================
+        function toggleStudentStep(studentId, stepKey) {
+            const s = students.find(st => st.id === studentId);
+            if (!s) return;
+
+            if (!s.steps) s.steps = { q1: false, q2: false, support: false, oral: false };
+            s.steps[stepKey] = !s.steps[stepKey];
+
+            // Synchronisation cohérente avec le statut des questions
+            if (stepKey === 'q1') {
+                s.q1.status = s.steps.q1 ? 'VALIDATED' : (s.q1.title ? 'DRAFT' : 'MISSING');
+            }
+            if (stepKey === 'q2') {
+                s.q2.status = s.steps.q2 ? 'VALIDATED' : (s.q2.title ? 'DRAFT' : 'MISSING');
+            }
+
+            saveStudents();
+            updateDashboard();
+            renderPaginatedTable();
+        }
+
+        function syncQuestionSpeOptions(selectedQ1Spe = null, selectedQ2Spe = null) {
+            const sp1 = document.getElementById('formSpe1').value;
+            const sp2 = document.getElementById('formSpe2').value;
+            const q1Sel = document.getElementById('formQ1Spe');
+            const q2Sel = document.getElementById('formQ2Spe');
+
+            const name1 = SPECIALTIES[sp1]?.name || sp1;
+            const name2 = SPECIALTIES[sp2]?.name || sp2;
+
+            q1Sel.innerHTML = `
+                <option value="${sp1}">${name1} (Spécialité 1)</option>
+                <option value="${sp2}">${name2} (Spécialité 2)</option>
+            `;
+            q2Sel.innerHTML = `
+                <option value="${sp2}">${name2} (Spécialité 2)</option>
+                <option value="${sp1}">${name1} (Spécialité 1)</option>
+                <option value="TRANSVERSAL">Transversale (${name1} + ${name2})</option>
+            `;
+
+            if (selectedQ1Spe) q1Sel.value = selectedQ1Spe;
+            if (selectedQ2Spe) q2Sel.value = selectedQ2Spe;
+        }
+
+        function openStudentModal(studentId = null) {
+            const modal = document.getElementById('studentModal');
+            const form = document.getElementById('studentForm');
+            form.reset();
+
+            if (studentId) {
+                const s = students.find(st => st.id === studentId);
+                if (!s) return;
+
+                document.getElementById('modalTitle').textContent = `Fiche Grand Oral — ${s.firstName} ${s.lastName} (${s.studentClass})`;
+                document.getElementById('editStudentId').value = s.id;
+                document.getElementById('formLastName').value = s.lastName;
+                document.getElementById('formFirstName').value = s.firstName;
+                document.getElementById('formClass').value = s.studentClass;
+                document.getElementById('formSpe1').value = s.spe1;
+                document.getElementById('formSpe2').value = s.spe2;
+                document.getElementById('formOrientation').value = s.orientation || '';
+
+                syncQuestionSpeOptions(s.q1?.spe || s.spe1, s.q2?.spe || s.spe2);
+
+                document.getElementById('formQ1Status').value = s.q1?.status || 'MISSING';
+                document.getElementById('formQ1Title').value = s.q1?.title || '';
+
+                document.getElementById('formQ2Status').value = s.q2?.status || 'MISSING';
+                document.getElementById('formQ2Title').value = s.q2?.title || '';
+
+                document.getElementById('formCheckQ1').checked = !!s.steps?.q1;
+                document.getElementById('formCheckQ2').checked = !!s.steps?.q2;
+                document.getElementById('formCheckSupport').checked = !!s.steps?.support;
+                document.getElementById('formCheckOral').checked = !!s.steps?.oral;
+
+                document.getElementById('formDuration').value = s.duration || '';
+                document.getElementById('formGrade').value = (s.grade !== null && s.grade !== '') ? s.grade : '';
+                document.getElementById('formComments').value = s.comments || '';
+            } else {
+                document.getElementById('modalTitle').textContent = "Ajouter un élève à la cohorte";
+                document.getElementById('editStudentId').value = '';
+                document.getElementById('formClass').value = 'Tle 1';
+                document.getElementById('formSpe1').value = 'MATHS';
+                document.getElementById('formSpe2').value = 'PC';
+                syncQuestionSpeOptions('MATHS', 'PC');
+                document.getElementById('formQ1Status').value = 'MISSING';
+                document.getElementById('formQ2Status').value = 'MISSING';
+            }
+
+            modal.classList.remove('hidden');
+        }
+
+        function closeStudentModal() {
+            document.getElementById('studentModal').classList.add('hidden');
+        }
+
+        function saveStudentForm(event) {
+            event.preventDefault();
+
+            const id = document.getElementById('editStudentId').value;
+            const lastName = document.getElementById('formLastName').value.trim().toUpperCase();
+            const firstName = document.getElementById('formFirstName').value.trim();
+            const studentClass = document.getElementById('formClass').value;
+            const spe1 = document.getElementById('formSpe1').value;
+            const spe2 = document.getElementById('formSpe2').value;
+            const orientation = document.getElementById('formOrientation').value.trim();
+
+            const q1Spe = document.getElementById('formQ1Spe').value;
+            const q1Title = document.getElementById('formQ1Title').value.trim();
+            let q1Status = document.getElementById('formQ1Status').value;
+
+            const q2Spe = document.getElementById('formQ2Spe').value;
+            const q2Title = document.getElementById('formQ2Title').value.trim();
+            let q2Status = document.getElementById('formQ2Status').value;
+
+            let checkQ1 = document.getElementById('formCheckQ1').checked;
+            let checkQ2 = document.getElementById('formCheckQ2').checked;
+            const checkSupport = document.getElementById('formCheckSupport').checked;
+            const checkOral = document.getElementById('formCheckOral').checked;
+
+            // Cohérence entre case cochée et statut question
+            if (q1Status === 'VALIDATED') checkQ1 = true;
+            if (checkQ1 && q1Title) q1Status = 'VALIDATED';
+
+            if (q2Status === 'VALIDATED') checkQ2 = true;
+            if (checkQ2 && q2Title) q2Status = 'VALIDATED';
+
+            const duration = document.getElementById('formDuration').value.trim();
+            const rawGrade = document.getElementById('formGrade').value;
+            const grade = rawGrade !== '' ? parseFloat(rawGrade) : null;
+            const comments = document.getElementById('formComments').value.trim();
+
+            const record = {
+                id: id || ('stu_140_' + Date.now()),
+                lastName,
+                firstName,
+                studentClass,
+                spe1,
+                spe2,
+                orientation,
+                q1: { spe: q1Spe, title: q1Title, status: q1Status },
+                q2: { spe: q2Spe, title: q2Title, status: q2Status },
+                steps: { q1: checkQ1, q2: checkQ2, support: checkSupport, oral: checkOral },
+                duration,
+                grade,
+                comments
+            };
+
+            if (id) {
+                const idx = students.findIndex(s => s.id === id);
+                if (idx !== -1) students[idx] = record;
+                showToast(`Fiche de ${firstName} ${lastName} enregistrée`);
+            } else {
+                students.unshift(record);
+                showToast(`${firstName} ${lastName} ajouté(e) à la cohorte`);
+            }
+
+            saveStudents();
+            closeStudentModal();
+            renderAll();
+        }
+
+        // =========================================================================
+        // 7. SUPPRESSION, RÉINITIALISATION & EXPORTS (CSV / JSON)
+        // =========================================================================
+        function confirmDeleteStudent(studentId) {
+            const s = students.find(st => st.id === studentId);
+            if (!s) return;
+
+            openConfirmModal(
+                "Supprimer cet élève ?",
+                `Confirmez-vous la suppression du dossier de ${s.firstName} ${s.lastName} (${s.studentClass}) ?`,
+                () => {
+                    students = students.filter(st => st.id !== studentId);
+                    saveStudents();
+                    renderAll();
+                    showToast(`Dossier de ${s.firstName} ${s.lastName} supprimé`);
+                }
+            );
+        }
+
+        function confirmResetDemo() {
+            openConfirmModal(
+                "Réinitialiser la cohorte de 140 élèves ?",
+                "Toutes vos modifications actuelles seront remplacées par le jeu de données initial de 140 élèves toutes spécialités.",
+                () => {
+                    students = generateCohort140();
+                    saveStudents();
+                    resetAllFilters();
+                    renderAll();
+                    showToast("Cohorte de 140 élèves régénérée");
+                }
+            );
+        }
+
+        function openConfirmModal(title, message, onConfirm) {
+            document.getElementById('confirmTitle').textContent = title;
+            document.getElementById('confirmMessage').textContent = message;
+            confirmCallback = onConfirm;
+            document.getElementById('confirmModal').classList.remove('hidden');
+
+            document.getElementById('confirmActionBtn').onclick = () => {
+                if (confirmCallback) confirmCallback();
+                closeConfirmModal();
+            };
+        }
+
+        function closeConfirmModal() {
+            document.getElementById('confirmModal').classList.add('hidden');
+            confirmCallback = null;
+        }
+
+        function exportCSV(onlyFiltered = false) {
+            const dataset = onlyFiltered ? filteredStudents : students;
+            if (dataset.length === 0) {
+                showToast("Aucune donnée à exporter", "error");
+                return;
+            }
+
+            const headers = [
+                "Nom", "Prénom", "Classe", "Spécialité 1", "Spécialité 2", "Projet Orientation",
+                "Spé Question 1", "Problématique Question 1", "Statut Q1",
+                "Spé Question 2", "Problématique Question 2", "Statut Q2",
+                "Q1 Validée", "Q2 Validée", "Supports Prêts", "Oral Blanc Passé",
+                "Chrono Exposé", "Note Oral Blanc (/20)", "Observations Professeurs"
+            ];
+
+            const statusLabels = { VALIDATED: 'Validée', DRAFT: 'À affiner', MISSING: 'Manquante' };
+
+            const rows = dataset.map(s => [
+                s.lastName,
+                s.firstName,
+                s.studentClass,
+                SPECIALTIES[s.spe1]?.name || s.spe1,
+                SPECIALTIES[s.spe2]?.name || s.spe2,
+                s.orientation || '',
+                SPECIALTIES[s.q1?.spe]?.name || s.q1?.spe || '',
+                s.q1?.title || '',
+                statusLabels[s.q1?.status] || '',
+                s.q2?.spe === 'TRANSVERSAL' ? 'Transversale' : (SPECIALTIES[s.q2?.spe]?.name || s.q2?.spe || ''),
+                s.q2?.title || '',
+                statusLabels[s.q2?.status] || '',
+                s.steps?.q1 ? 'Oui' : 'Non',
+                s.steps?.q2 ? 'Oui' : 'Non',
+                s.steps?.support ? 'Oui' : 'Non',
+                s.steps?.oral ? 'Oui' : 'Non',
+                s.duration || '',
+                (s.grade !== null && s.grade !== '') ? String(s.grade).replace('.', ',') : '',
+                s.comments || ''
+            ]);
+
+            const csvContent = "\uFEFF" + [headers, ...rows]
+                .map(row => row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(';'))
+                .join('\n');
+
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            const dateStr = new Date().toISOString().slice(0, 10);
+            const suffix = onlyFiltered ? `Selection_${dataset.length}el` : `Cohorte_${dataset.length}el`;
+            link.setAttribute('href', url);
+            link.setAttribute('download', `Grand_Oral_${suffix}_${dateStr}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+
+            showToast(`Export CSV (${dataset.length} élèves) téléchargé`);
+        }
+
+        function exportJSON() {
+            const blob = new Blob([JSON.stringify(students, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            const dateStr = new Date().toISOString().slice(0, 10);
+            link.setAttribute('href', url);
+            link.setAttribute('download', `Sauvegarde_Grand_Oral_Cohorte_${dateStr}.json`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+
+            showToast("Sauvegarde JSON complète téléchargée");
+        }
+
+        function importJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (Array.isArray(imported) && imported.length > 0 && imported[0].lastName) {
+                        students = imported;
+                        saveStudents();
+                        resetAllFilters();
+                        renderAll();
+                        showToast(`${imported.length} dossiers restaurés avec succès`);
+                    } else {
+                        showToast("Fichier JSON non reconnu", "error");
+                    }
+                } catch (err) {
+                    showToast("Erreur lors de la lecture du fichier", "error");
+                }
+                event.target.value = '';
+            };
+            reader.readAsText(file);
+        }
+
+        // =========================================================================
+        // 8. UTILITAIRES
+        // =========================================================================
+        function escapeHTML(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        let toastTimer;
+        function showToast(msg, type = 'success') {
+            const toast = document.getElementById('toast');
+            const icon = document.getElementById('toastIcon');
+            document.getElementById('toastMsg').textContent = msg;
+
+            icon.className = (type === 'error')
+                ? 'fa-solid fa-circle-exclamation text-rose-400'
+                : 'fa-solid fa-circle-check text-emerald-400';
+
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
